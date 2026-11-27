@@ -9,6 +9,7 @@
 
   // ================================================================ Autenticación
   function mostrarLogin(msg, tipo) {
+    entrando = false;
     $('#vista-login').classList.remove('hidden');
     $('#vista-panel').classList.add('hidden');
     $('#top-actions').classList.add('hidden');
@@ -21,11 +22,13 @@
     return r.data === true;
   }
 
+  var entrando = false;
   async function entrar() {
+    if (entrando) return; entrando = true;
     try {
       if (!(await verificarAdmin())) {
         await cli.auth.signOut();
-        mostrarLogin('<b>Acceso denegado</b>Este usuario no tiene permisos de administrador. Consulte las instrucciones del README para habilitarlo.');
+        mostrarLogin('<b>Acceso denegado</b>Este correo no está autorizado como administrador.');
         return;
       }
     } catch (e) {
@@ -43,19 +46,17 @@
     e.preventDefault();
     if (!cli) return;
     var btn = $('#btn-login');
-    var email = $('#email').value.trim(), pass = $('#password').value;
-    if (!email || !pass) { mostrarLogin('Ingrese su usuario y contraseña.'); return; }
-    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Verificando…';
-    var r = await cli.auth.signInWithPassword({ email: email, password: pass });
-    btn.disabled = false; btn.textContent = 'Ingresar';
+    var email = $('#email').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { mostrarLogin('Ingrese un correo válido.'); return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Enviando…';
+    var r = await cli.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.href.split('#')[0].split('?')[0] } });
+    btn.disabled = false; btn.textContent = 'Enviarme enlace de acceso';
     if (r.error) {
-      var m = /Invalid login/i.test(r.error.message) ? 'Usuario o contraseña incorrectos.' :
-              /Email not confirmed/i.test(r.error.message) ? 'El correo del administrador no está confirmado en Supabase.' : O.esc(r.error.message);
+      var m = /rate limit|seconds/i.test(r.error.message) ? 'Se enviaron demasiados correos seguidos. Espere unos minutos y vuelva a intentarlo.' : O.esc(r.error.message);
       mostrarLogin(m);
       return;
     }
-    $('#password').value = '';
-    entrar();
+    mostrarLogin('<b>Revise su correo</b>Le enviamos un enlace de acceso a ' + O.esc(email) + '. Ábralo en este mismo navegador. Si no lo ve, revise la carpeta de spam.', 'ok');
   });
 
   $('#btn-salir').addEventListener('click', async function () {
@@ -428,6 +429,7 @@
     var s = await cli.auth.getSession();
     if (s.data && s.data.session) entrar(); else mostrarLogin();
     cli.auth.onAuthStateChange(function (evento) {
+      if (evento === 'SIGNED_IN' && $('#vista-panel').classList.contains('hidden')) entrar();
       if (evento === 'SIGNED_OUT' && !$('#vista-panel').classList.contains('hidden')) {
         if (S.canal) { cli.removeChannel(S.canal); S.canal = null; }
         mostrarLogin('La sesión finalizó. Ingrese nuevamente.', 'warn');
