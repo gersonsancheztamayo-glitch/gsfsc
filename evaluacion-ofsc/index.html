@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Evaluación técnica y pedagógica del simulador OFSC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">OFSC</span> Simulador OFSC <small>· Validación por especialistas</small></div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Formulario de evaluación</span>
+      <h1>EVALUACIÓN TÉCNICA Y PEDAGÓGICA DEL SIMULADOR OFSC</h1>
+      <p>Validación por especialistas técnicos para determinar su calidad, funcionalidad y utilidad como herramienta de aprendizaje.</p>
+    </div>
+  </section>
+
+  <div class="progress-bar" id="progress">
+    <div class="progress-inner">
+      <span class="progress-label">Progreso <strong id="prog-pct">0%</strong></span>
+      <div class="progress-track" role="progressbar" aria-label="Progreso del formulario" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog-track">
+        <div class="progress-fill" id="prog-fill"></div>
+      </div>
+      <nav class="steps" aria-label="Secciones">
+        <a class="step-chip" href="#sec-a" data-step="a">A</a>
+        <a class="step-chip" href="#sec-b" data-step="b">B</a>
+        <a class="step-chip" href="#sec-c" data-step="c">C</a>
+        <a class="step-chip" href="#sec-d" data-step="d">D</a>
+        <a class="step-chip" href="#sec-e" data-step="e">E</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="container form-wrap">
+    <div id="banner"></div>
+
+    <form id="form" novalidate>
+      <!-- A -->
+      <section class="card section" id="sec-a">
+        <div class="section-head">
+          <div class="section-letter">A</div>
+          <div><h2>Datos del evaluador</h2><p>Identificación del especialista que realiza la evaluación.</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="field" data-field="nombre">
+            <label for="nombre">Nombre del especialista <span class="req">*</span></label>
+            <input class="input" id="nombre" name="nombre" autocomplete="name" maxlength="120" required>
+            <span class="field-error">Ingrese su nombre completo (mínimo 3 caracteres).</span>
+          </div>
+          <div class="field" data-field="cargo">
+            <label for="cargo">Cargo o especialidad <span class="req">*</span></label>
+            <input class="input" id="cargo" name="cargo" autocomplete="organization-title" maxlength="160" required>
+            <span class="field-error">Indique su cargo o especialidad.</span>
+          </div>
+          <div class="field">
+            <label for="fecha">Fecha de evaluación</label>
+            <input class="input" id="fecha" readonly tabindex="-1">
+            <span class="hint">Se registra automáticamente al enviar.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- B -->
+      <section class="card section" id="sec-b">
+        <div class="section-head">
+          <div class="section-letter">B</div>
+          <div><h2>Evaluación técnica y pedagógica</h2><p>Califique cada criterio en una escala de 1 a 5.</p></div>
+        </div>
+        <div class="scale-legend" id="scale-legend"></div>
+        <div id="criterios"></div>
+        <div class="parcial" aria-live="polite">
+          <div><small>Promedio de los 10 criterios</small><div class="big" id="parcial-num">—</div></div>
+          <div style="text-align:right"><small>Interpretación</small><div id="parcial-txt" style="font-weight:600">Complete los criterios</div></div>
+        </div>
+      </section>
+
+      <!-- C -->
+      <section class="card section" id="sec-c">
+        <div class="section-head">
+          <div class="section-letter">C</div>
+          <div><h2>Evaluación general</h2><p>¿Qué calificación general le daría al simulador OFSC como herramienta de aprendizaje? <span class="req">*</span></p></div>
+        </div>
+        <fieldset class="opciones" id="general" data-field="calificacion_general">
+          <legend class="sr-only">Calificación general</legend>
+        </fieldset>
+        <span class="field-error" id="err-general" style="margin-top:8px">Seleccione una calificación general.</span>
+      </section>
+
+      <!-- D -->
+      <section class="card section" id="sec-d">
+        <div class="section-head">
+          <div class="section-letter">D</div>
+          <div><h2>Preguntas abiertas</h2><p>Sus respuestas textuales se utilizarán en el análisis de resultados. Si no tiene observaciones en alguna pregunta, escriba «Ninguna».</p></div>
+        </div>
+        <div id="preguntas"></div>
+      </section>
+
+      <!-- E -->
+      <section class="card section" id="sec-e">
+        <div class="section-head">
+          <div class="section-letter">E</div>
+          <div><h2>Dictamen final del especialista</h2><p>Registre los errores críticos y su dictamen sobre el simulador.</p></div>
+        </div>
+
+        <div class="critico-box">
+          <h3>&#9888; Observación prioritaria</h3>
+          <p>¿Identificó algún error técnico crítico que pueda comprometer la formación o la ejecución correcta de un procedimiento? Se registrará como observación prioritaria, independientemente del promedio.</p>
+          <fieldset class="opciones inline" id="critico" data-field="error_critico">
+            <legend class="sr-only">¿Identificó un error crítico?</legend>
+            <label class="opcion"><input type="radio" name="error_critico" value="no"><span class="box"><span class="dot"></span>No identifiqué errores críticos</span></label>
+            <label class="opcion"><input type="radio" name="error_critico" value="si"><span class="box"><span class="dot"></span>Sí, identifiqué un error crítico</span></label>
+          </fieldset>
+          <span class="field-error" id="err-critico" style="margin-top:8px">Indique si identificó un error crítico.</span>
+          <div class="field hidden" id="critico-desc-wrap" data-field="error_critico_descripcion" style="margin-top:14px">
+            <label for="error_critico_descripcion">Describa el error crítico: dónde ocurre, qué procedimiento afecta y por qué es crítico <span class="req">*</span></label>
+            <textarea id="error_critico_descripcion" name="error_critico_descripcion" maxlength="5000"></textarea>
+            <span class="field-error">Describa el error crítico (mínimo 5 caracteres).</span>
+          </div>
+        </div>
+
+        <span class="label" style="display:block;margin-bottom:10px">Dictamen <span class="req">*</span></span>
+        <fieldset class="opciones" id="dictamen" data-field="dictamen">
+          <legend class="sr-only">Dictamen final</legend>
+        </fieldset>
+        <span class="field-error" id="err-dictamen" style="margin-top:8px">Seleccione su dictamen final.</span>
+
+        <div class="field" style="margin-top:22px">
+          <label for="observaciones_finales">Observaciones finales <span class="hint">(opcional)</span></label>
+          <textarea id="observaciones_finales" name="observaciones_finales" maxlength="5000"></textarea>
+          <span class="counter" data-counter="observaciones_finales">0 / 5000</span>
+        </div>
+      </section>
+
+      <div class="card submit-zone">
+        <div id="submit-errors"></div>
+        <button type="submit" class="btn btn-submit" id="btn-enviar">ENVIAR EVALUACIÓN</button>
+        <p>Antes de guardar se mostrará un resumen para su confirmación. Su borrador se conserva en este equipo hasta el envío.</p>
+      </div>
+    </form>
+
+    <div id="exito" class="card success hidden" role="status"></div>
+  </main>
+
+  <footer class="foot">Evaluación del simulador OFSC · Las respuestas de cada especialista son confidenciales y solo las consulta el administrador.</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="form.js"></script>
+</body>
+</html>

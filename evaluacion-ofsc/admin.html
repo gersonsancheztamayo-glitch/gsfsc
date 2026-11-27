@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel de administración · Evaluación del simulador OFSC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">OFSC</span> Panel de administración <small>· Evaluación del simulador</small></div>
+    <div class="topbar-actions hidden" id="top-actions">
+      <span class="live" id="live" title="Actualización automática"><i></i><span>conectando</span></span>
+      <button class="btn btn-light btn-sm" id="btn-refrescar" type="button">Actualizar</button>
+      <button class="btn btn-light btn-sm" id="btn-salir" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- LOGIN -->
+  <div class="login-wrap" id="vista-login">
+    <form class="card login" id="form-login" novalidate>
+      <h1>Acceso de administrador</h1>
+      <p>Ingrese con su usuario y contraseña para consultar los resultados de la evaluación.</p>
+      <div id="login-msg"></div>
+      <div class="field">
+        <label for="email">Usuario (correo electrónico)</label>
+        <input class="input" type="email" id="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input class="input" type="password" id="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-dark" style="width:100%;padding:13px" type="submit" id="btn-login">Ingresar</button>
+    </form>
+  </div>
+
+  <!-- PANEL -->
+  <main class="admin-shell hidden" id="vista-panel">
+    <div class="admin-head">
+      <div>
+        <h1>Resultados de la evaluación del simulador OFSC</h1>
+        <p id="head-sub">Cargando…</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+      <button class="tab" role="tab" data-tab="resumen" aria-selected="true">Resumen</button>
+      <button class="tab" role="tab" data-tab="evaluaciones" aria-selected="false">Evaluaciones <span class="badge-count" id="cnt-evals">0</span></button>
+      <button class="tab" role="tab" data-tab="graficos" aria-selected="false">Comparación de resultados</button>
+      <button class="tab" role="tab" data-tab="analisis" aria-selected="false">Análisis de recomendaciones</button>
+      <button class="tab" role="tab" data-tab="especialistas" aria-selected="false">Especialistas y enlaces</button>
+      <button class="tab" role="tab" data-tab="exportar" aria-selected="false">Exportar</button>
+    </nav>
+
+    <section data-panel="resumen" role="tabpanel"></section>
+    <section data-panel="evaluaciones" role="tabpanel" class="hidden"></section>
+    <section data-panel="graficos" role="tabpanel" class="hidden"></section>
+    <section data-panel="analisis" role="tabpanel" class="hidden"></section>
+    <section data-panel="especialistas" role="tabpanel" class="hidden"></section>
+    <section data-panel="exportar" role="tabpanel" class="hidden"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="charts.js"></script>
+  <script src="reports.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
