@@ -5,6 +5,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var cli = null;
+  // Enlace secreto: admin.html#k=TOKEN abre el panel sin iniciar sesión
+  var TOKEN = (function () { var m = /[#&]k=([A-Za-z0-9]{32,})/.exec(location.hash); return m ? m[1] : null; })();
+  function T(accion, datos) { return cli.rpc('panel_admin', { p_token: TOKEN, p_accion: accion, p_datos: datos || {} }); }
   var S = { evals: [], evaluadores: [], config: { evaluadores_esperados: 3 }, stats: null, tab: 'resumen', charts: {}, canal: null };
 
   // ================================================================ Autenticación
@@ -69,7 +72,15 @@
 
   // ================================================================ Datos
   async function cargar() {
-    var res = await Promise.all([
+    var res;
+    if (TOKEN) {
+      var rt = await T('cargar');
+      if (rt.error) {
+        O.toast(/TOKEN_INVALIDO/.test(rt.error.message) ? 'El enlace de acceso no es válido o fue cambiado.' : 'Error al cargar datos: ' + rt.error.message, 'error');
+        return;
+      }
+      res = [{ data: rt.data.evaluaciones }, { data: rt.data.evaluadores }, { data: rt.data.config }];
+    } else res = await Promise.all([
       cli.from('evaluaciones').select('*').order('fecha_evaluacion', { ascending: true }),
       cli.from('evaluadores').select('*').order('created_at', { ascending: true }),
       cli.from('configuracion').select('*').eq('id', 1).maybeSingle()
@@ -88,6 +99,11 @@
   function suscribir() {
     if (S.canal) return;
     var live = $('#live');
+    if (TOKEN) {
+      S.canal = setInterval(cargar, 30000);
+      live.classList.add('on'); live.querySelector('span').textContent = 'se actualiza cada 30 s';
+      return;
+    }
     S.canal = cli.channel('evaluaciones-admin')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'evaluaciones' }, function (p) {
         clearTimeout(tRecarga);
@@ -227,7 +243,7 @@
               '</b>. Esta acción no se puede deshacer.</p><p>Si el especialista tenía enlace personal, podrá volver a enviar su evaluación.</p>'
       });
       if (!ok) return;
-      var r = await cli.from('evaluaciones').delete().eq('id', e.id);
+      var r = TOKEN ? await T('eliminar_evaluacion', { id: e.id }) : await cli.from('evaluaciones').delete().eq('id', e.id);
       if (r.error) return O.toast('No se pudo eliminar: ' + r.error.message, 'error');
       O.toast('Evaluación eliminada.', 'ok');
       cargar();
@@ -355,7 +371,7 @@
       catch (e) { var inp = b.parentElement.querySelector('input') || b.closest('tr').querySelector('input'); if (inp) { inp.select(); } O.toast('Seleccione el enlace y cópielo con Ctrl+C.', 'warn'); }
     } else if (b.hasAttribute('data-toggle')) {
       var v = S.evaluadores.find(function (x) { return x.id === b.getAttribute('data-toggle'); });
-      var r = await cli.from('evaluadores').update({ activo: !v.activo }).eq('id', v.id);
+      var r = TOKEN ? await T('activar_evaluador', { id: v.id, activo: !v.activo }) : await cli.from('evaluadores').update({ activo: !v.activo }).eq('id', v.id);
       if (r.error) return O.toast(r.error.message, 'error');
       O.toast(v.activo ? 'Enlace desactivado.' : 'Enlace activado.', 'ok'); cargar();
     } else if (b.hasAttribute('data-borrar')) {
@@ -363,7 +379,7 @@
       var ok = await O.modal({ titulo: 'Eliminar especialista', peligro: true, aceptar: 'Eliminar',
         html: '<p style="margin-top:0">Se eliminará a <b>' + O.esc(w.nombre) + '</b> y su enlace personal dejará de funcionar.</p><p>Si ya envió su evaluación, esta <b>se conserva</b> (solo se desvincula del enlace).</p>' });
       if (!ok) return;
-      var r2 = await cli.from('evaluadores').delete().eq('id', w.id);
+      var r2 = TOKEN ? await T('eliminar_evaluador', { id: w.id }) : await cli.from('evaluadores').delete().eq('id', w.id);
       if (r2.error) return O.toast(r2.error.message, 'error');
       O.toast('Especialista eliminado.', 'ok'); cargar();
     }
@@ -373,13 +389,13 @@
     if (ev.target.id === 'form-evaluador') {
       var nombre = $('#ev-nombre').value.trim(), cargo = $('#ev-cargo').value.trim();
       if (nombre.length < 3) return O.toast('Ingrese el nombre del especialista (mínimo 3 caracteres).', 'error');
-      var r = await cli.from('evaluadores').insert({ nombre: nombre, cargo: cargo || null });
+      var r = TOKEN ? await T('agregar_evaluador', { nombre: nombre, cargo: cargo }) : await cli.from('evaluadores').insert({ nombre: nombre, cargo: cargo || null });
       if (r.error) return O.toast('No se pudo agregar: ' + r.error.message, 'error');
       O.toast('Especialista agregado. Copie su enlace personal y envíeselo.', 'ok'); cargar();
     } else if (ev.target.id === 'form-config') {
       var n = parseInt($('#cfg-esperados').value, 10);
       if (!(n >= 1 && n <= 100)) return O.toast('Ingrese un número entre 1 y 100.', 'error');
-      var r3 = await cli.from('configuracion').update({ evaluadores_esperados: n, updated_at: new Date().toISOString() }).eq('id', 1);
+      var r3 = TOKEN ? await T('config', { n: n }) : await cli.from('configuracion').update({ evaluadores_esperados: n, updated_at: new Date().toISOString() }).eq('id', 1);
       if (r3.error) return O.toast(r3.error.message, 'error');
       O.toast('Configuración guardada.', 'ok'); cargar();
     }
@@ -426,6 +442,15 @@
       return;
     }
     cli = O.cliente();
+    if (TOKEN) {
+      $('#vista-login').classList.add('hidden');
+      $('#vista-panel').classList.remove('hidden');
+      $('#top-actions').classList.remove('hidden');
+      $('#btn-salir').classList.add('hidden');
+      await cargar();
+      suscribir();
+      return;
+    }
     var s = await cli.auth.getSession();
     if (s.data && s.data.session) entrar(); else mostrarLogin();
     cli.auth.onAuthStateChange(function (evento) {
